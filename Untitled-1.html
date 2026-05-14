@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRATEGY IS - Command Center</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0c12;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #e8edf5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f111a 0%, #0a0c12 100%);
+            border: 1px solid #2a2e3f;
+            border-radius: 24px;
+            padding: 20px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            background: linear-gradient(135deg, #c084fc, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo span {
+            font-size: 12px;
+            color: #6b7c9e;
+        }
+
+        .auth-status {
+            background: #131725;
+            padding: 12px 24px;
+            border-radius: 40px;
+            border: 1px solid #2d3a5e;
+        }
+
+        /* Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 24px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: #0f121c;
+            border: 1px solid #232838;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #0b0e16;
+            padding: 14px 18px;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7e8db0;
+            border-bottom: 1px solid #232838;
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        /* Auth panels */
+        .auth-panel {
+            background: #0d1020;
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            border: 1px solid #2d3250;
+        }
+
+        .auth-input {
+            width: 100%;
+            background: #090c14;
+            border: 1px solid #2a2f48;
+            border-radius: 12px;
+            padding: 12px 14px;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+
+        .btn {
+            background: #2d3a5e;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+
+        .btn-success {
+            background: #10b981;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+        }
+
+        .btn-warning {
+            background: #f59e0b;
+        }
+
+        .seed-users {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .seed-badge {
+            background: #1a1f30;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .seed-badge:hover {
+            background: #2d3a5e;
+        }
+
+        /* Profile card */
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-block {
+            background: #0b0e18;
+            border-radius: 16px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #6b7c9e;
+            margin-top: 6px;
+        }
+
+        .xp-bar {
+            background: #1a1f30;
+            border-radius: 12px;
+            height: 12px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .xp-fill {
+            background: linear-gradient(90deg, #60a5fa, #a78bfa);
+            height: 100%;
+            width: 0%;
+            border-radius: 12px;
+            transition: width 0.3s;
+        }
+
+        /* Leaderboard */
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 12px;
+            border-bottom: 1px solid #1a1f30;
+            font-size: 14px;
+        }
+
+        .leaderboard-row:hover {
+            background: #131725;
+        }
+
+        .rank {
+            color: #fbbf24;
+            font-weight: 700;
+            width: 40px;
+        }
+
+        .player-name {
+            flex: 1;
+        }
+
+        .player-score {
+            font-family: monospace;
+            color: #4ade80;
+        }
+
+        /* Match panel */
+        .match-area {
+            background: linear-gradient(135deg, #0f172a, #0a0f1a);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .army-units {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .unit-card {
+            background: #131b2e;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            min-width: 100px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2a3a60;
+        }
+
+        .unit-card:hover {
+            border-color: #60a5fa;
+            transform: translateY(-2px);
+        }
+
+        .unit-name {
+            font-weight: 700;
+            color: #fbbf24;
+        }
+
+        .unit-stats {
+            font-size: 12px;
+            color: #8a9bcc;
+        }
+
+        .result-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1a1f3a, #0f1222);
+            border: 2px solid;
+            border-radius: 32px;
+            padding: 40px;
+            text-align: center;
+            min-width: 400px;
+        }
+
+        .result-card.victory {
+            border-color: #fbbf24;
+            box-shadow: 0 0 40px rgba(251,191,36,0.3);
+        }
+
+        .result-card.defeat {
+            border-color: #dc2626;
+        }
+
+        .result-title {
+            font-size: 48px;
+            font-weight: 800;
+            margin-bottom: 20px;
+        }
+
+        .reward-row {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .request-log {
+            background: #0b0e16;
+            border-radius: 16px;
+            padding: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        .log-entry {
+            padding: 6px 0;
+            border-bottom: 1px solid #1a1f30;
+            font-family: monospace;
+        }
+
+        .event-preview {
+            background: #0b0e18;
+            border-radius: 12px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 12px;
+        }
+
+        button {
+            background: #2d3a5e;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 20px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.85;
+            transform: scale(1.02);
+        }
+
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .mt-3 {
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <div class="header">
+        <div class="logo">
+            <h1>⚔️ STRATEGY IS</h1>
+            <span>Command Center — PvE / PvP Strategy</span>
+        </div>
+        <div class="auth-status" id="authStatusDisplay">
+            🔐 <span id="userNickname">Not Authenticated</span>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- LEFT SIDEBAR -->
+        <div class="sidebar">
+            <!-- Auth Panel -->
+            <div class="card">
+                <div class="card-header">🛡️ COMMANDER AUTHENTICATION</div>
+                <div class="card-body">
+                    <div id="loginPanel">
+                        <input type="email" id="loginEmail" class="auth-input" placeholder="Email" value="alice@example.com">
+                        <input type="password" id="loginPassword" class="auth-input" placeholder="Password" value="password123">
+                        <button id="loginBtn" class="btn btn-primary" style="width:100%">🔑 SEND - POST /api/v1/auth/login</button>
+                        <div class="seed-users">
+                            <div class="seed-badge" data-email="alice@example.com" data-pass="password123">👑 alice (admin)</div>
+                            <div class="seed-badge" data-email="bob@example.com" data-pass="password123">⚔️ bob (mod)</div>
+                            <div class="seed-badge" data-email="eve@example.com" data-pass="password123">🎯 eve (top)</div>
+                        </div>
+                    </div>
+                    <div id="registerPanel" class="mt-3" style="border-top: 1px solid #232838; padding-top: 16px;">
+                        <input type="text" id="regNickname" class="auth-input" placeholder="Nickname">
+                        <input type="email" id="regEmail" class="auth-input" placeholder="Email">
+                        <input type="password" id="regPassword" class="auth-input" placeholder="Password">
+                        <button id="registerBtn" class="btn" style="width:100%">📝 REGISTER</button>
+                    </div>
+                    <div id="logoutPanel" class="mt-3 hidden">
+                        <button id="logoutBtn" class="btn btn-danger" style="width:100%">🚪 LOGOUT</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Preview -->
+            <div class="card">
+                <div class="card-header">👤 COMMANDER PROFILE</div>
+                <div class="card-body">
+                    <div id="profilePreview">
+                        <div class="profile-stats">
+                            <div class="stat-block">
+                                <div class="stat-value" id="levelValue">—</div>
+                                <div class="stat-label">LEVEL</div>
+                            </div>
+                            <div class="stat-block">
+                                <div class="stat-value" id="xpValue">—</div>
+                                <div class="stat-label">XP TOTAL</div>
+                            </div>
+                            <div class="stat-block">
+                                <div class="stat-value" id="softValue">—</div>
+                                <div class="stat-label">🪙 SOFT CURRENCY</div>
+                            </div>
+                            <div class="stat-block">
+                                <div class="stat-value" id="hardValue">—</div>
+                                <div class="stat-label">💎 HARD CURRENCY</div>
+                            </div>
+                        </div>
+                        <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+                        <button id="refreshProfileBtn" class="btn" style="width:100%">🔄 REFRESH PROFILE (GET /api/v1/profile)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Mini -->
+            <div class="card">
+                <div class="card-header">🏆 GLOBAL LEADERBOARD</div>
+                <div class="card-body">
+                    <div class="flex-between" style="margin-bottom: 12px;">
+                        <select id="boardCodeSelect" style="background:#0b0e16; border:1px solid #2d3a5e; border-radius:8px; padding:6px;">
+                            <option value="default">Default</option>
+                            <option value="pvp">PvP</option>
+                        </select>
+                        <input type="number" id="seasonInput" value="1" style="width:70px; background:#0b0e16; border:1px solid #2d3a5e; border-radius:8px; padding:6px;">
+                        <button id="refreshLeaderboardBtn" class="btn" style="padding:6px 12px;">📊 GO</button>
+                    </div>
+                    <div id="leaderboardList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT MAIN CONTENT - MATCH / EVENTS -->
+        <div class="main-content">
+            <!-- Match Card -->
+            <div class="card">
+                <div class="card-header">⚔️ ACTIVE MATCH — PVE: FOREST_RAID • SEASON 1</div>
+                <div class="card-body">
+                    <div class="match-area">
+                        <div class="flex-between">
+                            <span>🎮 Match ID: <strong id="matchIdDisplay">5</strong></span>
+                            <span>⏱️ Timer: <span id="matchTimer">00:00</span></span>
+                            <span>🏆 Status: <span id="matchStatus">NOT STARTED</span></span>
+                        </div>
+                        
+                        <div class="army-units">
+                            <div class="unit-card" data-unit="Infantry">
+                                <div class="unit-name">⚔️ Infantry</div>
+                                <div class="unit-stats">amount: 15k<br>power: 1000</div>
+                            </div>
+                            <div class="unit-card" data-unit="Cavalry">
+                                <div class="unit-name">🐎 Cavalry</div>
+                                <div class="unit-stats">amount: 4k<br>power: 200</div>
+                            </div>
+                            <div class="unit-card" data-unit="Archers">
+                                <div class="unit-name">🏹 Archers</div>
+                                <div class="unit-stats">amount: 10k<br>power: 240</div>
+                            </div>
+                        </div>
+
+                        <div class="flex-between mt-3">
+                            <button id="startMatchBtn" class="btn btn-success">🎬 START MATCH (POST /match/start)</button>
+                            <button id="winMatchBtn" class="btn btn-primary" style="background:#fbbf24;">🏆 VICTORY → FINISH</button>
+                            <button id="loseMatchBtn" class="btn btn-danger">💀 DEFEAT → FINISH</button>
+                        </div>
+
+                        <div class="event-preview" id="eventPreview">
+                            📡 Last Event: none
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Events & Logs -->
+            <div class="card">
+                <div class="card-header">📡 EVENT SENDER — POST /api/v1/events</div>
+                <div class="card-body">
+                    <div class="flex-between" style="gap: 12px;">
+                        <select id="eventTypeSelect" style="background:#0b0e16; border:1px solid #2d3a5e; border-radius:8px; padding:10px; flex:1;">
+                            <option value="match_start">match_start</option>
+                            <option value="unit_deploy">unit_deploy</option>
+                            <option value="ability_used">ability_used</option>
+                            <option value="wave_complete">wave_complete</option>
+                        </select>
+                        <input type="text" id="eventPayloadInput" placeholder='{"unit":"archers","amount":60}' style="flex:2; background:#0b0e16; border:1px solid #2d3a5e; border-radius:8px; padding:10px;">
+                        <button id="sendEventBtn" class="btn btn-primary">📨 SEND EVENT</button>
+                    </div>
+                    <div id="lastEventResponse" class="event-preview mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Request Log -->
+            <div class="card">
+                <div class="card-header">📋 REQUEST LOG</div>
+                <div class="card-body">
+                    <div class="request-log" id="requestLogContainer"></div>
+                    <button id="clearLogBtn" class="btn" style="margin-top:12px;">🗑️ Clear Log</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Victory/Defeat Modal -->
+<div id="resultModal" class="result-overlay hidden">
+    <div class="result-card" id="resultCard">
+        <div class="result-title" id="resultTitle">VICTORY</div>
+        <div id="resultDetails"></div>
+        <div class="reward-row" id="rewardRow"></div>
+        <button id="closeResultBtn" class="btn btn-primary">← RETURN TO COMMAND CENTER</button>
+    </div>
+</div>
+
+<script>
+    // STATE
+    let jwtToken = localStorage.getItem('strategy_jwt') || null;
+    let currentUserId = null;
+    let currentNickname = "Commander";
+    let currentMatchId = null;
+    let matchActive = false;
+    let matchTimerInterval = null;
+    let matchStartTime = null;
+    let logs = [];
+
+    // DOM Elements
+    const authStatusSpan = document.getElementById('userNickname');
+    const loginPanel = document.getElementById('loginPanel');
+    const logoutPanelDiv = document.getElementById('logoutPanel');
+    const levelSpan = document.getElementById('levelValue');
+    const xpSpan = document.getElementById('xpValue');
+    const softSpan = document.getElementById('softValue');
+    const hardSpan = document.getElementById('hardValue');
+    const xpFill = document.getElementById('xpFill');
+    const leaderboardDiv = document.getElementById('leaderboardList');
+    const matchStatusSpan = document.getElementById('matchStatus');
+    const matchTimerSpan = document.getElementById('matchTimer');
+    const matchIdSpan = document.getElementById('matchIdDisplay');
+    const eventPreviewDiv = document.getElementById('eventPreview');
+    const lastEventResponseDiv = document.getElementById('lastEventResponse');
+    const requestLogContainer = document.getElementById('requestLogContainer');
+
+    // Helper: Update UI after login
+    function updateAuthUI() {
+        if (jwtToken) {
+            authStatusSpan.innerHTML = `✅ ${currentNickname} (${currentUserId ? 'ID:'+currentUserId : ''})`;
+            loginPanel.querySelector('#loginEmail').disabled = true;
+            loginPanel.querySelector('#loginPassword').disabled = true;
+            document.getElementById('loginBtn').disabled = true;
+            logoutPanelDiv.classList.remove('hidden');
+        } else {
+            authStatusSpan.innerHTML = '🔐 Not Authenticated';
+            loginPanel.querySelector('#loginEmail').disabled = false;
+            loginPanel.querySelector('#loginPassword').disabled = false;
+            document.getElementById('loginBtn').disabled = false;
+            logoutPanelDiv.classList.add('hidden');
+            currentUserId = null;
+            currentNickname = "Commander";
+        }
+    }
+
+    function addLog(message, status = null) {
+        const time = new Date().toLocaleTimeString();
+        logs.unshift({ time, message, status });
+        if (logs.length > 30) logs.pop();
+        renderLogs();
+    }
+
+    function renderLogs() {
+        requestLogContainer.innerHTML = logs.map(l => `<div class="log-entry">[${l.time}] ${l.message} ${l.status ? `(${l.status})` : ''}</div>`).join('');
+    }
+
+    async function apiCall(method, endpoint, body = null, query = {}) {
+        let url = `http://localhost:5000${endpoint}`;
+        const headers = { 'Content-Type': 'application/json' };
+        if (jwtToken) headers['Authorization'] = `Bearer ${jwtToken}`;
+        if (Object.keys(query).length) url += '?' + new URLSearchParams(query);
+        addLog(`${method} ${endpoint}`, 'pending');
+        try {
+            const res = await fetch(url, { method, headers, body: body ? JSON.stringify(body) : null });
+            let data = await res.json().catch(() => ({ raw: 'non-json' }));
+            addLog(`→ ${res.status}`, res.status);
+            return { ok: res.ok, status: res.status, data };
+        } catch (e) {
+            addLog(`❌ Network error: ${e.message}`, 0);
+            return { ok: false, status: 0, data: { error: e.message, hint: 'Backend must run on port 5000' } };
+        }
+    }
+
+    // Login
+    async function login(email, password) {
+        const res = await apiCall('POST', '/api/v1/auth/login', { email, password });
+        if (res.ok && (res.data?.accessToken || res.data?.token)) {
+            jwtToken = res.data.accessToken || res.data.token;
+            currentUserId = res.data.userId || res.data.data?.userId;
+            currentNickname = res.data.nickname || res.data.data?.nickname || email.split('@')[0];
+            localStorage.setItem('strategy_jwt', jwtToken);
+            updateAuthUI();
+            addLog(`✅ Logged as ${currentNickname}`);
+            fetchProfile();
+            fetchLeaderboard();
+            return true;
+        } else {
+            addLog(`Login failed: ${JSON.stringify(res.data)}`, res.status);
+            return false;
+        }
+    }
+
+    async function fetchProfile() {
+        if (!jwtToken) return;
+        const res = await apiCall('GET', '/api/v1/profile');
+        if (res.ok && res.data?.data) {
+            const prof = res.data.data.progress || res.data.data;
+            levelSpan.innerText = prof.level || 0;
+            xpSpan.innerText = prof.xp || 0;
+            softSpan.innerText = prof.softCurrency || 0;
+            hardSpan.innerText = prof.hardCurrency || 0;
+            const xpPercent = ((prof.xp || 0) % 1000) / 10;
+            xpFill.style.width = `${Math.min(100, xpPercent)}%`;
+            currentNickname = res.data.data.nickname || currentNickname;
+            updateAuthUI();
+        } else {
+            addLog(`Profile fetch failed`, res.status);
+        }
+    }
+
+    async function fetchLeaderboard() {
+        const boardCode = document.getElementById('boardCodeSelect').value;
+        const season = document.getElementById('seasonInput').value;
+        const res = await apiCall('GET', '/api/v1/leaderboard', null, { boardCode, season, limit: 10 });
+        if (res.ok && res.data?.data) {
+            const entries = res.data.data;
+            leaderboardDiv.innerHTML = entries.map((e, idx) => `
+                <div class="leaderboard-row">
+                    <span class="rank">${idx+1}.</span>
+                    <span class="player-name">${e.nickname || e.playerName}</span>
+                    <span class="player-score">${e.score || e.totalScore || 0} pts</span>
+                </div>
+            `).join('');
+        } else {
+            leaderboardDiv.innerHTML = '<div class="leaderboard-row">⚠️ No data (mock)</div>';
+        }
+    }
+
+    async function startMatch() {
+        if (!jwtToken) { addLog('Login first'); return; }
+        const res = await apiCall('POST', '/api/v1/match/start', { mode: 'pve', map: 'forest_raid' });
+        if (res.ok) {
+            currentMatchId = res.data?.data?.matchId || Math.floor(Math.random() * 1000) + 10;
+            matchIdSpan.innerText = currentMatchId;
+            matchActive = true;
+            matchStatusSpan.innerText = 'IN PROGRESS';
+            matchStartTime = Date.now();
+            if (matchTimerInterval) clearInterval(matchTimerInterval);
+            matchTimerInterval = setInterval(updateMatchTimer, 1000);
+            addLog(`Match ${currentMatchId} started`);
+        } else {
+            addLog(`Match start failed`, res.status);
+        }
+    }
+
+    function updateMatchTimer() {
+        if (!matchActive || !matchStartTime) return;
+        const elapsed = Math.floor((Date.now() - matchStartTime) / 1000);
+        const mins = Math.floor(elapsed / 60);
+        const secs = elapsed % 60;
+        matchTimerSpan.innerText = `${mins.toString().padStart(2,'0')}:${secs.toString().padStart(2,'0')}`;
+    }
+
+    async function finishMatch(isWin) {
+        if (!matchActive || !currentMatchId) { addLog('No active match'); return; }
+        const durationSeconds = matchStartTime ? Math.floor((Date.now() - matchStartTime) / 1000) : 300;
+        const score = isWin ? Math.floor(Math.random() * 1000) + 1200 : 450;
+        const body = {
+            matchId: currentMatchId,
+            result: { isWin, score, durationSeconds, answerInfo: { bossKilled: isWin } }
+        };
+        const res = await apiCall('POST', '/api/v1/match/finish', body);
+        if (matchTimerInterval) clearInterval(matchTimerInterval);
+        matchActive = false;
+        matchStatusSpan.innerText = isWin ? 'VICTORY' : 'DEFEAT';
+        if (res.ok) {
+            const reward = res.data?.data || { expEarned: isWin ? 100 : 30, softCurrencyEarned: isWin ? 50 : 15, score: score };
+            showResultModal(isWin, reward);
+            fetchProfile();
+            fetchLeaderboard();
+        } else {
+            addLog(`Finish match error`, res.status);
+            showResultModal(isWin, { expEarned: 0, softCurrencyEarned: 0, score: score, error: true });
+        }
+    }
+
+    async function sendEvent() {
+        if (!jwtToken) { addLog('Login to send events'); return; }
+        const eventType = document.getElementById('eventTypeSelect').value;
+        let payloadRaw = document.getElementById('eventPayloadInput').value;
+        let payload = {};
+        try { payload = JSON.parse(payloadRaw); } catch(e) { payload = { note: payloadRaw }; }
+        const eventBody = {
+            eventId: `evt-${Date.now()}-${Math.random().toString(36).substr(2,6)}`,
+            eventType: eventType,
+            sessionId: `match_${currentMatchId || 'lobby'}`,
+            clientTime: new Date().toISOString(),
+            payload: payload
+        };
+        const res = await apiCall('POST', '/api/v1/events', eventBody);
+        lastEventResponseDiv.innerHTML = `✅ Event "${eventType}" sent → HTTP ${res.status}<br>${JSON.stringify(res.data?.data || res.data, null, 2)}`;
+        eventPreviewDiv.innerHTML = `📡 Last event: ${eventType} - ${JSON.stringify(payload)} → ${res.status}`;
+    }
+
+    function showResultModal(isWin, reward) {
+        const modal = document.getElementById('resultModal');
+        const card = document.getElementById('resultCard');
+        const title = document.getElementById('resultTitle');
+        const detailsDiv = document.getElementById('resultDetails');
+        const rewardRow = document.getElementById('rewardRow');
+        
+        if (isWin) {
+            title.innerText = '🏆 VICTORY 🏆';
+            card.className = 'result-card victory';
+        } else {
+            title.innerText = '💀 DEFEAT 💀';
+            card.className = 'result-card defeat';
+        }
+        detailsDiv.innerHTML = `<strong>MATCH ${currentMatchId}</strong> — PVE: FOREST_RAID<br>SCORE: ${reward.score || 0}<br>ELAPSED: ${matchTimerSpan.innerText}`;
+        rewardRow.innerHTML = `
+            <div>✨ +${reward.expEarned || 0} XP EARNED</div>
+            <div>🪙 +${reward.softCurrencyEarned || 0} COINS EARNED</div>
+        `;
+        modal.classList.remove('hidden');
+    }
+
+    // Event Listeners
+    document.getElementById('loginBtn').onclick = () => login(document.getElementById('loginEmail').value, document.getElementById('loginPassword').value);
+    document.querySelectorAll('.seed-badge').forEach(badge => {
+        badge.onclick = () => {
+            document.getElementById('loginEmail').value = badge.dataset.email;
+            document.getElementById('loginPassword').value = badge.dataset.pass;
+            login(badge.dataset.email, badge.dataset.pass);
+        };
+    });
+    document.getElementById('registerBtn').onclick = async () => {
+        const body = {
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            nickname: document.getElementById('regNickname').value
+        };
+        const res = await apiCall('POST', '/api/v1/auth/register', body);
+        if (res.ok) addLog(`Registered, now login`, res.status);
+    };
+    document.getElementById('logoutBtn').onclick = () => { jwtToken = null; localStorage.removeItem('strategy_jwt'); currentUserId = null; updateAuthUI(); addLog('Logged out'); fetchProfile = () => {}; };
+    document.getElementById('refreshProfileBtn').onclick = fetchProfile;
+    document.getElementById('refreshLeaderboardBtn').onclick = fetchLeaderboard;
+    document.getElementById('startMatchBtn').onclick = startMatch;
+    document.getElementById('winMatchBtn').onclick = () => finishMatch(true);
+    document.getElementById('loseMatchBtn').onclick = () => finishMatch(false);
+    document.getElementById('sendEventBtn').onclick = sendEvent;
+    document.getElementById('clearLogBtn').onclick = () => { logs = []; renderLogs(); };
+    document.getElementById('closeResultBtn').onclick = () => document.getElementById('resultModal').classList.add('hidden');
+
+    updateAuthUI();
+    if (jwtToken) { fetchProfile(); fetchLeaderboard(); }
+    addLog('Ready — STRATEGY IS Command Center');
+</script>
+</body>
+</html>

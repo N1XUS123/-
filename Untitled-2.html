@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRATEGY IS — Command Center (Offline Mode)</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0e1a;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            color: #e2e8f0;
+            padding: 20px;
+        }
+
+        .command-center {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f1422 0%, #0b0f18 100%);
+            border: 1px solid #2a3a50;
+            border-radius: 24px;
+            padding: 20px 28px;
+            margin-bottom: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c084fc, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 12px;
+            color: #5b7c9c;
+            margin-top: 4px;
+        }
+
+        .auth-panel {
+            background: #0a0e16;
+            border-radius: 20px;
+            padding: 16px 24px;
+            border: 1px solid #25344a;
+            min-width: 320px;
+        }
+
+        .auth-inputs {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .auth-inputs input {
+            background: #0f1420;
+            border: 1px solid #2a3a50;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: white;
+            flex: 1;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .user-info {
+            background: #1a2535;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+        }
+
+        .role-badge {
+            background: #3b4e6b;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .role-badge.admin { background: #7e22ce; }
+        .role-badge.player { background: #2563eb; }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        .card {
+            background: #0f1420;
+            border: 1px solid #1e2a3a;
+            border-radius: 24px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #0b0f18;
+            padding: 16px 24px;
+            border-bottom: 1px solid #1e2a3a;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #0a0e16;
+            border-radius: 20px;
+            padding: 16px;
+            text-align: center;
+            border: 1px solid #25344a;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #5b7c9c;
+            margin-top: 8px;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #0a0e16;
+            border-radius: 12px;
+            border-left: 3px solid;
+        }
+
+        .rank-1 { border-left-color: #fbbf24; }
+        .rank-2 { border-left-color: #a0a0a0; }
+        .rank-3 { border-left-color: #cd7f32; }
+
+        .player-score {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: #4ade80;
+        }
+
+        .army-units {
+            display: flex;
+            gap: 20px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .unit-card {
+            flex: 1;
+            background: #0a0e16;
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        .unit-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: #c084fc;
+        }
+
+        button {
+            background: #2d3a4e;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 24px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        button.primary {
+            background: #3b82f6;
+        }
+
+        button.primary:hover {
+            background: #2563eb;
+        }
+
+        button.success {
+            background: #10b981;
+        }
+
+        button.danger {
+            background: #ef4444;
+        }
+
+        .response-viewer {
+            background: #0a0e16;
+            border-radius: 16px;
+            padding: 16px;
+            font-family: 'Fira Code', monospace;
+            font-size: 12px;
+            max-height: 300px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .event-log {
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 12px;
+        }
+
+        .event-entry {
+            padding: 8px;
+            border-bottom: 1px solid #1e2a3a;
+            font-family: monospace;
+        }
+
+        .status-200 { color: #4ade80; }
+        .status-error { color: #f87171; }
+
+        .result-panel {
+            background: linear-gradient(135deg, #1a2a3a, #0f1420);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .victory {
+            border: 2px solid #10b981;
+        }
+
+        .defeat {
+            border: 2px solid #ef4444;
+        }
+
+        .reward-badge {
+            display: inline-block;
+            background: #1e2a3a;
+            border-radius: 40px;
+            padding: 8px 20px;
+            margin: 8px;
+        }
+
+        input, select, textarea {
+            background: #0a0e16;
+            border: 1px solid #2a3a50;
+            border-radius: 12px;
+            padding: 10px;
+            color: white;
+        }
+
+        @media (max-width: 1000px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: #1a2535;
+        }
+
+        .tab-btn.active {
+            background: #3b82f6;
+        }
+    </style>
+</head>
+<body>
+<div class="command-center">
+    <div class="header">
+        <div class="logo">
+            <h1>⚔️ STRATEGY IS</h1>
+            <p>Offline Mode — Local Storage • No Flask Required</p>
+        </div>
+        <div class="auth-panel" id="authPanel">
+            <div id="authState"></div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card">
+            <div class="card-header">
+                <span>📋 PROFILE</span>
+                <button id="refreshProfileBtn" class="primary" style="padding: 6px 16px;">⟳ Refresh</button>
+            </div>
+            <div class="card-body" id="profileContent">
+                <div class="profile-stats">
+                    <div class="stat-card"><div class="stat-value" id="levelValue">—</div><div class="stat-label">LEVEL</div></div>
+                    <div class="stat-card"><div class="stat-value" id="xpValue">—</div><div class="stat-label">XP TOTAL</div></div>
+                    <div class="stat-card"><div class="stat-value" id="softValue">—</div><div class="stat-label">SOFT CURRENCY</div></div>
+                    <div class="stat-card"><div class="stat-value" id="hardValue">—</div><div class="stat-label">HARD CURRENCY</div></div>
+                </div>
+                <div id="profileNickname" style="text-align: center; color: #7e9cc9;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>🏆 LEADERBOARD</span>
+                <button id="refreshLeaderboardBtn" class="primary">📊 Refresh</button>
+            </div>
+            <div class="card-body" id="leaderboardContent">
+                <div class="leaderboard-list">Login to see leaderboard</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>⚔️ ARMY UNITS & EVENTS</span>
+            </div>
+            <div class="card-body">
+                <div class="army-units">
+                    <div class="unit-card"><div class="unit-name">⚔️ Infantry</div><div class="unit-stats">Power: 1000</div></div>
+                    <div class="unit-card"><div class="unit-name">🐎 Cavalry</div><div class="unit-stats">Power: 200</div></div>
+                    <div class="unit-card"><div class="unit-name">🏹 Archers</div><div class="unit-stats">Power: 240</div></div>
+                </div>
+                <div class="flex-row">
+                    <select id="eventTypeSelect" style="flex:2">
+                        <option value="match_start">match_start</option>
+                        <option value="unit_deploy">unit_deploy</option>
+                        <option value="ability_used">ability_used</option>
+                    </select>
+                    <input type="text" id="eventPayload" placeholder='{"map":"forest_raid"}' value='{"map": "forest_raid"}'>
+                </div>
+                <button id="sendEventBtn" class="primary">📡 SEND EVENT</button>
+                <div id="eventResponse" class="response-viewer" style="margin-top: 16px; max-height:150px;"></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>🏁 FINISH MATCH</span>
+            </div>
+            <div class="card-body">
+                <div class="flex-row">
+                    <input type="number" id="matchIdInput" placeholder="Match ID" value="1">
+                    <input type="number" id="matchScore" placeholder="Score" value="1850">
+                    <input type="number" id="matchDuration" placeholder="Duration (sec)" value="73">
+                </div>
+                <div style="display: flex; gap: 12px; margin: 16px 0;">
+                    <button id="victoryBtn" class="success">🏆 VICTORY</button>
+                    <button id="defeatBtn" class="danger">💀 DEFEAT</button>
+                </div>
+                <div id="matchResultPanel" class="result-panel">
+                    <span style="color:#7e9cc9;">⚔️ Send match result to receive rewards</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card full-width">
+            <div class="card-header">
+                <span>📡 COMMAND LOG & RESPONSES</span>
+                <button id="clearLogBtn" style="padding: 4px 16px;">Clear Log</button>
+            </div>
+            <div class="card-body">
+                <div id="globalResponse" class="response-viewer" style="margin-bottom: 16px;">
+                    ⚡ Offline mode — registration & data stored in localStorage
+                </div>
+                <div id="requestLog" class="event-log">
+                    <div class="event-entry">● System ready — offline mode</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ============ OFFLINE AUTH SYSTEM (localStorage) ============
+    let currentUser = null;
+    let usersDB = [];
+    
+    // Initialize localStorage database
+    function initDB() {
+        const saved = localStorage.getItem('strategy_is_users');
+        if (saved) {
+            usersDB = JSON.parse(saved);
+        } else {
+            // Seed users
+            usersDB = [
+                { id: 1, email: "alice@example.com", password: "password123", nickname: "Commander_Alice", roles: ["player", "admin"], level: 42, xp: 85488, softCurrency: 12500, hardCurrency: 258, matches: [], totalScore: 5800 },
+                { id: 2, email: "bob@example.com", password: "password123", nickname: "General_Bob", roles: ["player", "moderator"], level: 38, xp: 45200, softCurrency: 8900, hardCurrency: 120, matches: [], totalScore: 4900 },
+                { id: 3, email: "eve@example.com", password: "password123", nickname: "Siege_Eve", roles: ["player"], level: 55, xp: 125000, softCurrency: 25000, hardCurrency: 500, matches: [], totalScore: 9850 }
+            ];
+            localStorage.setItem('strategy_is_users', JSON.stringify(usersDB));
+        }
+        
+        // Load current session
+        const session = localStorage.getItem('strategy_is_session');
+        if (session) {
+            currentUser = JSON.parse(session);
+        }
+    }
+    
+    function saveUsers() {
+        localStorage.setItem('strategy_is_users', JSON.stringify(usersDB));
+    }
+    
+    function saveSession() {
+        if (currentUser) {
+            localStorage.setItem('strategy_is_session', JSON.stringify(currentUser));
+        } else {
+            localStorage.removeItem('strategy_is_session');
+        }
+    }
+    
+    function addLog(message, isError = false) {
+        const logDiv = document.getElementById('requestLog');
+        const time = new Date().toLocaleTimeString();
+        const entry = document.createElement('div');
+        entry.className = 'event-entry';
+        entry.innerHTML = `${time} ${isError ? '❌' : '✓'} ${message}`;
+        logDiv.prepend(entry);
+        if (logDiv.children.length > 30) logDiv.removeChild(logDiv.lastChild);
+    }
+    
+    function displayResponse(data, status) {
+        const respDiv = document.getElementById('globalResponse');
+        respDiv.innerHTML = `📡 RESPONSE (${status})\n${JSON.stringify(data, null, 2)}`;
+    }
+    
+    // Registration function
+    function register(email, password, nickname) {
+        if (!email || !password) {
+            return { ok: false, message: "Email and password required" };
+        }
+        
+        const existing = usersDB.find(u => u.email === email);
+        if (existing) {
+            return { ok: false, message: "User already exists" };
+        }
+        
+        const newId = Math.max(...usersDB.map(u => u.id), 0) + 1;
+        const newUser = {
+            id: newId,
+            email: email,
+            password: password,
+            nickname: nickname || email.split('@')[0],
+            roles: ["player"],
+            level: 1,
+            xp: 0,
+            softCurrency: 500,
+            hardCurrency: 0,
+            matches: [],
+            totalScore: 0
+        };
+        
+        usersDB.push(newUser);
+        saveUsers();
+        addLog(`✅ User registered: ${newUser.nickname}`);
+        return { ok: true, message: "Registration successful! Please login.", user: newUser };
+    }
+    
+    // Login function
+    function login(email, password) {
+        const user = usersDB.find(u => u.email === email && u.password === password);
+        if (!user) {
+            return { ok: false, message: "Invalid email or password" };
+        }
+        
+        // Don't store password in session
+        const sessionUser = { ...user };
+        delete sessionUser.password;
+        currentUser = sessionUser;
+        saveSession();
+        addLog(`✅ Logged in as ${user.nickname}`);
+        return { ok: true, message: "Login successful", user: sessionUser };
+    }
+    
+    function logout() {
+        currentUser = null;
+        saveSession();
+        addLog("🔓 Logged out");
+        updateAuthUI();
+        loadProfile();
+        loadLeaderboard();
+    }
+    
+    // Profile functions
+    function getProfile() {
+        if (!currentUser) return { ok: false, message: "Not authenticated" };
+        const user = usersDB.find(u => u.id === currentUser.id);
+        if (!user) return { ok: false, message: "User not found" };
+        
+        return {
+            ok: true,
+            data: {
+                userId: user.id,
+                email: user.email,
+                nickname: user.nickname,
+                roles: user.roles,
+                progress: {
+                    level: user.level,
+                    xp: user.xp,
+                    softCurrency: user.softCurrency,
+                    hardCurrency: user.hardCurrency
+                }
+            }
+        };
+    }
+    
+    function updateProgress(userId, xpGain, softGain, hardGain = 0, isWin = false) {
+        const user = usersDB.find(u => u.id === userId);
+        if (!user) return null;
+        
+        user.xp += xpGain;
+        user.softCurrency += softGain;
+        user.hardCurrency += hardGain;
+        
+        // Level up logic (every 1000 XP)
+        const newLevel = 1 + Math.floor(user.xp / 1000);
+        if (newLevel > user.level) {
+            user.level = newLevel;
+            addLog(`🎉 LEVEL UP! You are now level ${user.level}!`);
+        }
+        
+        if (isWin) {
+            user.totalScore += softGain;
+        }
+        
+        saveUsers();
+        
+        // Update session
+        if (currentUser && currentUser.id === userId) {
+            currentUser.level = user.level;
+            currentUser.xp = user.xp;
+            currentUser.softCurrency = user.softCurrency;
+            currentUser.hardCurrency = user.hardCurrency;
+            currentUser.totalScore = user.totalScore;
+            saveSession();
+        }
+        
+        return user;
+    }
+    
+    function finishMatch(matchId, isWin, score, duration) {
+        if (!currentUser) return { ok: false, message: "Not authenticated" };
+        
+        const xpGain = isWin ? 100 + Math.floor(score / 20) : 30 + Math.floor(score / 50);
+        const softGain = isWin ? 50 + Math.floor(score / 30) : 15;
+        const hardGain = isWin ? Math.floor(score / 100) : 0;
+        
+        const user = updateProgress(currentUser.id, xpGain, softGain, hardGain, isWin);
+        
+        const matchRecord = {
+            matchId: matchId,
+            isWin: isWin,
+            score: score,
+            duration: duration,
+            timestamp: new Date().toISOString(),
+            xpEarned: xpGain,
+            softCurrencyEarned: softGain
+        };
+        
+        const dbUser = usersDB.find(u => u.id === currentUser.id);
+        dbUser.matches.push(matchRecord);
+        saveUsers();
+        
+        addLog(`🏁 Match finished: ${isWin ? "VICTORY" : "DEFEAT"}! +${xpGain} XP, +${softGain} coins`);
+        
+        return {
+            ok: true,
+            data: {
+                matchId: matchId,
+                isWin: isWin,
+                expEarned: xpGain,
+                softCurrencyEarned: softGain,
+                score: score
+            }
+        };
+    }
+    
+    function getLeaderboard() {
+        const sorted = [...usersDB].sort((a, b) => b.totalScore - a.totalScore);
+        return sorted.map((u, idx) => ({
+            rank: idx + 1,
+            nickname: u.nickname,
+            score: u.totalScore,
+            level: u.level
+        }));
+    }
+    
+    function addEvent(eventType, payload) {
+        if (!currentUser) return { ok: false, message: "Not authenticated" };
+        addLog(`📡 Event sent: ${eventType} - ${JSON.stringify(payload)}`);
+        return { ok: true, message: "Event recorded", eventId: Date.now().toString() };
+    }
+    
+    // UI Update Functions
+    function updateAuthUI() {
+        const authDiv = document.getElementById('authState');
+        if (currentUser) {
+            authDiv.innerHTML = `
+                <div class="user-badge">
+                    <div class="user-info">🎖️ ${currentUser.nickname} (${currentUser.email})</div>
+                    <div class="role-badge ${currentUser.roles.includes('admin') ? 'admin' : 'player'}">${currentUser.roles.join(' • ')}</div>
+                    <button id="logoutBtnOffline" style="background:#7f1a1a; padding:6px 16px;">🚪 Logout</button>
+                </div>
+            `;
+            document.getElementById('logoutBtnOffline')?.addEventListener('click', logout);
+        } else {
+            authDiv.innerHTML = `
+                <div class="tab-buttons">
+                    <button id="loginTabBtn" class="tab-btn active">🔐 Login</button>
+                    <button id="registerTabBtn" class="tab-btn">📝 Register</button>
+                </div>
+                <div id="loginForm" class="auth-inputs">
+                    <input type="email" id="loginEmail" placeholder="Email" value="alice@example.com">
+                    <input type="password" id="loginPassword" placeholder="Password" value="password123">
+                </div>
+                <div id="registerForm" style="display:none;" class="auth-inputs">
+                    <input type="email" id="regEmail" placeholder="Email">
+                    <input type="password" id="regPassword" placeholder="Password">
+                    <input type="text" id="regNickname" placeholder="Nickname (optional)">
+                </div>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button id="loginBtnOffline" class="primary">🔑 Login</button>
+                    <button id="registerBtnOffline">📝 Register</button>
+                </div>
+                <div style="margin-top:8px; font-size:11px; color:#5b7c9c;">
+                    🔹 Test users: alice@example.com / password123<br>
+                    🔹 Or register a new account!
+                </div>
+            `;
+            
+            // Tab switching
+            document.getElementById('loginTabBtn')?.addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'flex';
+                document.getElementById('registerForm').style.display = 'none';
+                document.getElementById('loginTabBtn').classList.add('active');
+                document.getElementById('registerTabBtn').classList.remove('active');
+            });
+            document.getElementById('registerTabBtn')?.addEventListener('click', () => {
+                document.getElementById('loginForm').style.display = 'none';
+                document.getElementById('registerForm').style.display = 'flex';
+                document.getElementById('registerTabBtn').classList.add('active');
+                document.getElementById('loginTabBtn').classList.remove('active');
+            });
+            
+            document.getElementById('loginBtnOffline')?.addEventListener('click', () => {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                const result = login(email, password);
+                displayResponse(result, result.ok ? 200 : 401);
+                if (result.ok) {
+                    updateAuthUI();
+                    loadProfile();
+                    loadLeaderboard();
+                }
+            });
+            
+            document.getElementById('registerBtnOffline')?.addEventListener('click', () => {
+                const email = document.getElementById('regEmail').value;
+                const password = document.getElementById('regPassword').value;
+                const nickname = document.getElementById('regNickname').value;
+                if (!email || !password) {
+                    displayResponse({ error: "Email and password required" }, 400);
+                    return;
+                }
+                const result = register(email, password, nickname);
+                displayResponse(result, result.ok ? 201 : 400);
+                if (result.ok) {
+                    // Switch to login tab
+                    document.getElementById('loginTabBtn').click();
+                    document.getElementById('loginEmail').value = email;
+                    document.getElementById('loginPassword').value = password;
+                }
+            });
+        }
+    }
+    
+    function loadProfile() {
+        if (!currentUser) {
+            document.getElementById('levelValue').innerText = '—';
+            document.getElementById('xpValue').innerText = '—';
+            document.getElementById('softValue').innerText = '—';
+            document.getElementById('hardValue').innerText = '—';
+            document.getElementById('profileNickname').innerHTML = '🔒 Login required';
+            return;
+        }
+        
+        const profile = getProfile();
+        if (profile.ok) {
+            const p = profile.data.progress;
+            document.getElementById('levelValue').innerText = p.level;
+            document.getElementById('xpValue').innerText = p.xp.toLocaleString();
+            document.getElementById('softValue').innerText = p.softCurrency.toLocaleString();
+            document.getElementById('hardValue').innerText = p.hardCurrency.toLocaleString();
+            document.getElementById('profileNickname').innerHTML = `👑 ${profile.data.nickname} — ${profile.data.roles.join(', ')}`;
+        }
+    }
+    
+    function loadLeaderboard() {
+        if (!currentUser) {
+            document.getElementById('leaderboardContent').innerHTML = '<div class="leaderboard-list">🔒 Login to see leaderboard</div>';
+            return;
+        }
+        
+        const leaderboard = getLeaderboard();
+        if (leaderboard.length === 0) {
+            document.getElementById('leaderboardContent').innerHTML = '<div class="leaderboard-list">No players yet</div>';
+            return;
+        }
+        
+        document.getElementById('leaderboardContent').innerHTML = `
+            <div class="leaderboard-list">
+                ${leaderboard.map(entry => `
+                    <div class="leaderboard-row rank-${entry.rank <= 3 ? entry.rank : ''}">
+                        <span><strong>${entry.rank}.</strong> ${entry.nickname} (Lvl ${entry.level})</span>
+                        <span class="player-score">${entry.score} pts</span>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+    
+    // Event handlers
+    function sendEvent() {
+        if (!currentUser) {
+            displayResponse({ error: "Login required" }, 401);
+            return;
+        }
+        const eventType = document.getElementById('eventTypeSelect').value;
+        let payload;
+        try {
+            payload = JSON.parse(document.getElementById('eventPayload').value);
+        } catch(e) {
+            payload = { raw: document.getElementById('eventPayload').value };
+        }
+        const result = addEvent(eventType, payload);
+        displayResponse(result, 200);
+        document.getElementById('eventResponse').innerHTML = JSON.stringify(result, null, 2);
+    }
+    
+    async function handleFinishMatch(isWin) {
+        if (!currentUser) {
+            displayResponse({ error: "Login required" }, 401);
+            return;
+        }
+        const matchId = parseInt(document.getElementById('matchIdInput').value);
+        let score = parseInt(document.getElementById('matchScore').value);
+        const duration = parseInt(document.getElementById('matchDuration').value);
+        
+        if (!isWin) score = Math.floor(score * 0.4);
+        
+        const result = finishMatch(matchId, isWin, score, duration);
+        displayResponse(result, result.ok ? 200 : 400);
+        
+        const panel = document.getElementById('matchResultPanel');
+        if (result.ok && result.data) {
+            panel.innerHTML = `
+                <div class="${isWin ? 'victory' : 'defeat'}">
+                    <h2>${isWin ? '🏆 VICTORY 🏆' : '💀 DEFEAT 💀'}</h2>
+                    <div>
+                        <span class="reward-badge">+${result.data.expEarned} XP</span>
+                        <span class="reward-badge">+${result.data.softCurrencyEarned} Coins</span>
+                    </div>
+                    <div>Score: ${result.data.score} | ${Math.floor(duration/60)}:${duration%60}</div>
+                </div>
+            `;
+            loadProfile();
+            loadLeaderboard();
+        } else {
+            panel.innerHTML = `<span style="color:#f87171;">⚠️ Match finish failed: ${result.message}</span>`;
+        }
+    }
+    
+    // Initialize and attach event listeners
+    initDB();
+    updateAuthUI();
+    loadProfile();
+    loadLeaderboard();
+    
+    document.getElementById('refreshProfileBtn')?.addEventListener('click', loadProfile);
+    document.getElementById('refreshLeaderboardBtn')?.addEventListener('click', loadLeaderboard);
+    document.getElementById('sendEventBtn')?.addEventListener('click', sendEvent);
+    document.getElementById('victoryBtn')?.addEventListener('click', () => handleFinishMatch(true));
+    document.getElementById('defeatBtn')?.addEventListener('click', () => handleFinishMatch(false));
+    document.getElementById('clearLogBtn')?.addEventListener('click', () => {
+        const logDiv = document.getElementById('requestLog');
+        logDiv.innerHTML = '<div class="event-entry">● Log cleared</div>';
+    });
+    
+    addLog("🎮 Offline mode ready — register or login to start!");
+</script>
+</body>
+</html>
